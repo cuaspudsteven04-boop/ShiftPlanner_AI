@@ -1,0 +1,75 @@
+{% extends "core/base.html" %}
+{% block page_title %}Simulación · ShiftPlanner AI{% endblock %}
+{% block heading %}Motor de simulación{% endblock %}
+
+{% block content %}
+<section class="panel">
+  <div class="panel-head"><div><h2>Configurar jornada</h2><p>Eventos discretos con SimPy. Semilla fija para resultados reproducibles.</p></div></div>
+  <form method="post" class="run-form">
+    {% csrf_token %}
+    <div class="form-row">
+      <label for="id_duration">Duración</label>
+      <select name="duration" id="id_duration" class="form-control">
+        {% for option in duration_choices %}
+          <option value="{{ option }}" {% if option == duration %}selected{% endif %}>{{ option }} min</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-row">
+      <label for="id_scenario">Configuración a simular</label>
+      <select name="scenario" id="id_scenario" class="form-control">
+        {% for value, label in scenario_choices %}
+          <option value="{{ value }}" {% if value == scenario_slug %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-row">
+      <label for="id_seed">Semilla</label>
+      <input type="number" name="seed" id="id_seed" class="form-control" value="{{ seed }}" min="1">
+    </div>
+    <div class="form-row action-row"><button class="btn btn-primary" type="submit">▶ Ejecutar simulación</button></div>
+  </form>
+</section>
+
+{% if results %}
+<section class="kpi-grid four">
+  <article class="kpi-card accent"><div class="kpi-label">Tareas terminadas</div><div class="kpi-value">{{ results.completed }}</div><div class="kpi-hint">de {{ results.arrivals }} generadas</div></article>
+  <article class="kpi-card"><div class="kpi-label">Productividad por hora</div><div class="kpi-value">{{ results.productivity_per_hour }}</div><div class="kpi-hint">tareas / hora</div></article>
+  <article class="kpi-card"><div class="kpi-label">Productividad por hora-hombre</div><div class="kpi-value">{{ results.productivity_per_worker_hour }}</div><div class="kpi-hint">{{ results.workers_total }} trabajadores activos</div></article>
+  <article class="kpi-card warn"><div class="kpi-label">Espera media</div><div class="kpi-value">{{ results.avg_wait_minutes }}<span class="kpi-unit"> min</span></div><div class="kpi-hint">máxima {{ results.max_wait_minutes }} min</div></article>
+</section>
+
+<section class="panel">
+  <div class="panel-head"><div><h2>Resultados calculados</h2><p>Duración {{ results.duration_minutes }} min · semilla {{ results.seed }}{% if run %} · ejecución #{{ run.id }} guardada{% endif %}.</p></div></div>
+  <div class="three-metrics">
+    <div class="metric-tile"><span>Pendientes al final</span><strong>{{ results.pending }}</strong></div>
+    <div class="metric-tile"><span>Utilización global</span><strong>{{ results.utilization }}</strong></div>
+    <div class="metric-tile"><span>Coste de la jornada</span><strong>{{ results.staff_cost_per_shift }}</strong></div>
+  </div>
+  <div class="chart-grid charts-three">
+    <div class="chart-card">{{ chart_completed|safe }}</div>
+    <div class="chart-card">{{ chart_wait|safe }}</div>
+    <div class="chart-card">{{ chart_stack|safe }}</div>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Estación</th><th>Trabajadores</th><th>Capacidad efectiva</th><th>Llegadas</th><th>Terminadas</th><th>Pendientes</th><th>Espera media</th><th>Utilización</th></tr></thead>
+      <tbody>
+        {% for row in results.station_results %}
+          <tr><td><strong>{{ row.name }}</strong></td><td>{{ row.assigned_workers }}</td><td>{{ row.effective_capacity }}</td><td>{{ row.arrivals }}</td><td>{{ row.completed }}</td><td>{{ row.pending }}</td><td>{{ row.avg_wait_minutes }} min</td><td>{{ row.utilization }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+<section class="panel">
+  <details>
+    <summary>Supuestos utilizados en el modelo</summary>
+    <ul class="assumption-list">
+      {% for item in assumptions %}<li>{{ item }}</li>{% endfor %}
+    </ul>
+  </details>
+</section>
+{% endblock %}

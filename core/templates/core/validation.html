@@ -1,0 +1,39 @@
+{% extends "core/base.html" %}
+{% block page_title %}Validación · ShiftPlanner AI{% endblock %}
+{% block heading %}Validación matemática manual{% endblock %}
+
+{% block content %}
+<section class="panel">
+  <div class="panel-head"><div><h2>Caso de prueba cerrado</h2><p>Una estación, un trabajador nivel 1, llegadas fijas cada 10 min y jornada de 60 min.</p></div>
+    <span class="badge {% if validation.passed %}success{% else %}danger{% endif %}">{% if validation.passed %}Comprobación superada{% else %}Comprobación fallida{% endif %}</span>
+  </div>
+  <ol class="steps">
+    {% for step in validation.steps %}<li>{{ step }}</li>{% endfor %}
+  </ol>
+</section>
+
+<div class="two-column">
+  <section class="panel">
+    <div class="panel-head"><h2>Esperado frente a simulado</h2></div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Indicador</th><th>Cálculo manual</th><th>SimPy</th><th>Resultado</th></tr></thead>
+        <tbody>
+          {% for check in validation.checks %}
+            <tr><td>{{ check.metric }}</td><td>{{ check.expected }}</td><td>{{ check.obtained }}</td>
+              <td>{% if check.ok %}<span class="pill success">Coincide</span>{% else %}<span class="pill danger">Difiere</span>{% endif %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="chart-card">{{ chart_check|safe }}</div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Supuestos del modelo</h2><p>Se aplican tanto en la web como en el servidor MCP.</p></div>
+    <ul class="assumption-list visible">
+      {% for item in assumptions %}<li>{{ item }}</li>{% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+﻿# Entornos virtuales
+.venv/
+.venv313/
+venv/
+
+# Variables privadas
+.env
+.env.*
+!.env.example
+
+# Bases de datos locales
+*.sqlite3
+*.db
+
+# Archivos temporales
+__pycache__/
+*.py[cod]
+*.log
+
+# Archivos generados por Django
+staticfiles/
+media/
+
+# Configuración de editores
+.vscode/
+.idea/
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db

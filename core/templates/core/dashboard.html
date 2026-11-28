@@ -1,0 +1,78 @@
+{% extends "core/base.html" %}
+{% block page_title %}Panel principal · ShiftPlanner AI{% endblock %}
+{% block heading %}Panel principal{% endblock %}
+
+{% block content %}
+<section class="kpi-grid">
+  <article class="kpi-card">
+    <div class="kpi-label">Estaciones configuradas</div>
+    <div class="kpi-value">{{ station_count }}</div>
+    <div class="kpi-hint">Rango permitido: {{ limits.min_stations }}–{{ limits.max_stations }}</div>
+  </article>
+  <article class="kpi-card">
+    <div class="kpi-label">Trabajadores activos</div>
+    <div class="kpi-value">{{ worker_count }}</div>
+    <div class="kpi-hint">Rango permitido: {{ limits.min_workers }}–{{ limits.max_workers }}</div>
+  </article>
+  <article class="kpi-card accent">
+    <div class="kpi-label">Productividad (configuración actual)</div>
+    <div class="kpi-value">{{ live.productivity_per_worker_hour|default:"—" }}</div>
+    <div class="kpi-hint">tareas por hora-hombre</div>
+  </article>
+  <article class="kpi-card warn">
+    <div class="kpi-label">Espera media</div>
+    <div class="kpi-value">{{ live.avg_wait_minutes|default:"—" }}<span class="kpi-unit"> min</span></div>
+    <div class="kpi-hint">{{ live.completed|default:"0" }} tareas terminadas de {{ live.arrivals|default:"0" }}</div>
+  </article>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>Vista general de la jornada</h2>
+      <p>Cálculo en vivo del motor SimPy para la configuración guardada ({{ live.duration_minutes|default:"—" }} min, semilla {{ live.seed|default:"—" }}).</p>
+    </div>
+    <div class="quick-actions">
+      <a class="btn btn-primary" href="{% url 'builder' %}">Editar modelo</a>
+      <a class="btn btn-ghost" href="{% url 'simulation' %}">Ejecutar simulación</a>
+    </div>
+  </div>
+  <div class="chart-grid">
+    <div class="chart-card">{{ chart_completed|safe }}</div>
+    <div class="chart-card">{{ chart_wait|safe }}</div>
+  </div>
+</section>
+
+<div class="two-column">
+  <section class="panel">
+    <div class="panel-head"><h2>Detalle por estación</h2></div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Estación</th><th>Llegadas</th><th>Terminadas</th><th>Pendientes</th><th>Espera media</th><th>Utilización</th></tr></thead>
+        <tbody>
+          {% for row in station_rows %}
+            <tr><td><strong>{{ row.name }}</strong></td><td>{{ row.arrivals }}</td><td>{{ row.completed }}</td><td>{{ row.pending }}</td><td>{{ row.avg_wait_minutes }} min</td><td>{{ row.utilization }}</td></tr>
+          {% empty %}
+            <tr><td colspan="6" class="empty-cell">No hay estaciones configuradas.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <section class="panel">
+    <div class="panel-head"><h2>Últimas ejecuciones</h2></div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Escenario</th><th>Duración</th><th>Productividad</th><th>Fecha</th></tr></thead>
+        <tbody>
+          {% for run in recent %}
+            <tr><td>{{ run.scenario.name }}</td><td>{{ run.duration_minutes }} min</td><td>{{ run.results.productivity_per_worker_hour }}</td><td>{{ run.created_at|date:"d/m H:i" }}</td></tr>
+          {% empty %}
+            <tr><td colspan="4" class="empty-cell">Aún no hay ejecuciones guardadas.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

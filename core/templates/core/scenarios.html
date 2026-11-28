@@ -1,0 +1,104 @@
+{% extends "core/base.html" %}
+{% block page_title %}Escenarios · ShiftPlanner AI{% endblock %}
+{% block heading %}Escenarios y resultados{% endblock %}
+
+{% block content %}
+<section class="panel">
+  <div class="panel-head"><div><h2>Guardar la configuración actual</h2><p>Se almacena una copia real de trabajadores, estaciones y asignaciones.</p></div></div>
+  <form method="post" class="inline-form">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="save">
+    <label for="id_save_scenario">Escenario destino</label>
+    <select name="scenario" id="id_save_scenario" class="form-control">
+      <option value="inicial">Situación inicial</option>
+      <option value="alternativa_a">Alternativa A</option>
+      <option value="alternativa_b">Alternativa B</option>
+    </select>
+    <button class="btn btn-primary" type="submit">Guardar copia</button>
+  </form>
+  <form method="post" class="inline-form compare-form">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="compare">
+    <label for="id_compare_duration">Duración</label>
+    <select name="duration" id="id_compare_duration" class="form-control">
+      {% for option in duration_choices %}<option value="{{ option }}" {% if option == duration %}selected{% endif %}>{{ option }} min</option>{% endfor %}
+    </select>
+    <button class="btn btn-ghost" type="submit">⇄ Comparar tres escenarios</button>
+  </form>
+</section>
+
+<section class="scenario-grid">
+  {% for row in rows %}
+    <article class="scenario-card {% if comparison and forloop.first %}highlight{% endif %}">
+      <div class="scenario-top">
+        <div class="scenario-kind">{{ row.scenario.get_kind_display }}</div>
+        <h3>{{ row.scenario.name }}</h3>
+        <p>{{ row.scenario.description }}</p>
+      </div>
+      <div class="scenario-config">
+        <span>{{ row.config.stations|length }} estaciones</span>
+        <span>{{ row.config.workers|length }} trabajadores</span>
+        <span>Actualizado {{ row.scenario.updated_at|date:"d/m H:i" }}</span>
+      </div>
+      <div class="scenario-metrics">
+        <div><small>Terminadas</small><strong>{{ row.results.completed }}</strong></div>
+        <div><small>Productividad /h·persona</small><strong>{{ row.results.productivity_per_worker_hour }}</strong></div>
+        <div><small>Espera media</small><strong>{{ row.results.avg_wait_minutes }} min</strong></div>
+        <div><small>Pendientes</small><strong>{{ row.results.pending }}</strong></div>
+      </div>
+    </article>
+  {% endfor %}
+</section>
+
+{% if comparison %}
+<section class="recommendation">
+  <div class="rec-icon">✓</div>
+  <div><h2>Recomendación basada en resultados calculados</h2><p>{{ recommendation }}</p></div>
+</section>
+{% endif %}
+
+<div class="chart-grid charts-two">
+  <div class="chart-card">{{ chart_productivity|safe }}</div>
+  <div class="chart-card">{{ chart_wait|safe }}</div>
+  <div class="chart-card">{{ chart_stack|safe }}</div>
+  <div class="chart-card">{% if chart_prediction %}{{ chart_prediction|safe }}{% else %}<div class="chart-empty"><strong>Predicción</strong><span>Pulsa «Comparar tres escenarios» para calcular la predicción con un 10 % más de demanda.</span></div>{% endif %}</div>
+</div>
+
+<section class="panel">
+  <div class="panel-head"><h2>Tabla comparativa</h2><p>Duración de referencia: {{ duration }} min. Todas las cifras salen del motor SimPy.</p></div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Escenario</th><th>Llegadas</th><th>Terminadas</th><th>Pendientes</th>
+          <th>Tareas/h</th><th>Tareas/h·persona</th><th>Espera media</th><th>Espera máx.</th><th>Utilización</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            <td><strong>{{ row.scenario.name }}</strong></td>
+            <td>{{ row.results.arrivals }}</td><td>{{ row.results.completed }}</td><td>{{ row.results.pending }}</td>
+            <td>{{ row.results.productivity_per_hour }}</td><td>{{ row.results.productivity_per_worker_hour }}</td>
+            <td>{{ row.results.avg_wait_minutes }} min</td><td>{{ row.results.max_wait_minutes }} min</td>
+            <td>{{ row.results.utilization }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if comparison %}
+  <h3 class="subhead">Predicción calculada (demanda +10 %)</h3>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Escenario</th><th>Llegadas</th><th>Terminadas</th><th>Pendientes</th><th>Espera media</th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+          <tr><td>{{ row.scenario.name }}</td><td>{{ row.prediction.arrivals }}</td><td>{{ row.prediction.completed }}</td><td>{{ row.prediction.pending }}</td><td>{{ row.prediction.avg_wait_minutes }} min</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

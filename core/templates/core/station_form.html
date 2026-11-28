@@ -1,0 +1,23 @@
+{% extends "core/base.html" %}
+{% block page_title %}{{ title }} · ShiftPlanner AI{% endblock %}
+{% block heading %}{{ title }}{% endblock %}
+{% block content %}
+<section class="panel form-panel">
+  <div class="panel-head"><h2>{{ title }}</h2><p>El tiempo base y la capacidad se usan directamente en el motor de SimPy.</p></div>
+  <form method="post" class="entity-form">
+    {% csrf_token %}
+    {% for field in form %}
+      <div class="form-row">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+        {% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+      </div>
+    {% endfor %}
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">Guardar</button>
+      <a class="btn btn-ghost" href="{% url 'builder' %}">Volver al constructor</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

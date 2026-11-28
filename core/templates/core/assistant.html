@@ -1,0 +1,33 @@
+{% extends "core/base.html" %}
+{% block page_title %}Asistente IA · ShiftPlanner AI{% endblock %}
+{% block heading %}Asistente de texto y voz{% endblock %}
+
+{% block content %}
+<section class="assistant-layout">
+  <div class="panel chat-panel">
+    <div class="panel-head"><div><h2>Asistente operativo</h2><p>Ejecuta órdenes reales sobre el modelo y el motor de simulación.</p></div><span class="badge info">Web Speech API</span></div>
+    <div class="chat-log" id="chat-log" aria-live="polite">
+      <div class="chat-message assistant">
+        <div class="bubble">Hola. Puedo configurar trabajadores y estaciones, asignarlos, ejecutar simulaciones, consultar resultados y comparar escenarios. Escribe una orden o pulsa el micrófono.</div>
+      </div>
+    </div>
+    <form class="chat-form" id="chat-form" autocomplete="off">
+      {% csrf_token %}
+      <input type="text" id="chat-input" class="form-control" placeholder="Ej.: ejecutar simulación 480 minutos" aria-label="Orden para el asistente">
+      <button type="button" class="mic-btn" id="mic-btn" title="Dictar orden">🎤</button>
+      <button type="submit" class="btn btn-primary">Enviar</button>
+    </form>
+    <div class="voice-status" id="voice-status">Micrófono listo para usar si el navegador lo admite.</div>
+  </div>
+
+  <aside class="panel examples-panel">
+    <div class="panel-head"><h2>Órdenes de ejemplo</h2></div>
+    <div class="example-list">
+      {% for example in examples %}<button type="button" class="example-btn" data-example="{{ example }}">{{ example }}</button>{% endfor %}
+    </div>
+    <div class="assistant-note">
+      <strong>Importante:</strong> el asistente no inventa cifras. Cuando consultas resultados, muestra los valores calculados por SimPy y guardados en la base de datos. Si no reconoce una orden, no modifica nada.
+    </div>
+  </aside>
+</section>
+{% endblock %}

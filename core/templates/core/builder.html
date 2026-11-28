@@ -1,0 +1,99 @@
+{% extends "core/base.html" %}
+{% block page_title %}Constructor visual · ShiftPlanner AI{% endblock %}
+{% block heading %}Constructor visual de estaciones{% endblock %}
+
+{% block content %}
+<section class="notice">
+  <div><strong>Configuración permitida:</strong> {{ limits.min_stations }}–{{ limits.max_stations }} estaciones y {{ limits.min_workers }}–{{ limits.max_workers }} trabajadores.</div>
+  <div class="notice-actions">
+    <a class="btn btn-primary" href="{% url 'worker_create' %}">+ Trabajador</a>
+    <a class="btn btn-primary" href="{% url 'station_create' %}">+ Estación</a>
+  </div>
+</section>
+
+<section class="panel" id="builder-board" data-assign-url="{% url 'assign_worker' %}">
+  <div class="panel-head">
+    <div><h2>Tablero de asignación</h2><p>Haz clic en un trabajador y después en una estación, o arrastra la tarjeta del trabajador.</p></div>
+    <div class="legend"><span class="chip-dot selected"></span> Seleccionado <span class="chip-dot assigned"></span> Asignado</div>
+  </div>
+
+  <div class="board-grid">
+    {% for station in stations %}
+      <article class="station-card" data-station-id="{{ station.id }}" tabindex="0">
+        <div class="station-head">
+          <div>
+            <div class="station-index">ESTACIÓN {{ station.order|default:forloop.counter }}</div>
+            <h3>{{ station.name }}</h3>
+          </div>
+          <a class="icon-btn" href="{% url 'station_edit' station.id %}" title="Editar estación">✎</a>
+        </div>
+        <div class="station-meta">
+          <span>Tiempo base <strong>{{ station.process_time_minutes }} min</strong></span>
+          <span>Capacidad <strong>{{ station.capacity }}</strong></span>
+          <span>Llegadas <strong>{{ station.arrival_interval_minutes }} min</strong></span>
+          <span>Estado <strong>{% if station.active %}Activa{% else %}Inactiva{% endif %}</strong></span>
+        </div>
+        <div class="drop-zone" data-station-drop="{{ station.id }}">
+          {% for worker in station.workers.all %}
+            <button type="button" class="worker-chip assigned" data-worker-id="{{ worker.id }}" draggable="true">
+              <span class="avatar">{{ worker.name|slice:":1"|upper }}</span>
+              <span class="chip-name">{{ worker.name }}</span>
+              <span class="chip-level">N{{ worker.skill_level }}</span>
+              <a class="chip-edit" href="{% url 'worker_edit' worker.id %}" title="Editar trabajador">✎</a>
+            </button>
+          {% empty %}
+            <span class="zone-empty">Sin trabajadores asignados</span>
+          {% endfor %}
+        </div>
+        <div class="station-foot">
+          <form method="post" action="{% url 'station_delete' station.id %}" onsubmit="return confirm('¿Eliminar la estación {{ station.name }}?');">
+            {% csrf_token %}<button class="link-danger" type="submit">Eliminar</button>
+          </form>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+
+  <div class="pool-zone" id="worker-pool" data-station-id="">
+    <div class="pool-head"><h3>Sin asignar</h3><span>{{ unassigned|length }} trabajadores</span></div>
+    <div class="drop-zone pool-drop">
+      {% for worker in unassigned %}
+        <button type="button" class="worker-chip" data-worker-id="{{ worker.id }}" draggable="true">
+          <span class="avatar">{{ worker.name|slice:":1"|upper }}</span>
+          <span class="chip-name">{{ worker.name }}</span>
+          <span class="chip-level">N{{ worker.skill_level }}</span>
+          <a class="chip-edit" href="{% url 'worker_edit' worker.id %}" title="Editar trabajador">✎</a>
+        </button>
+      {% empty %}
+        <span class="zone-empty">Todos los trabajadores están asignados</span>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-head"><h2>Inventario del modelo</h2></div>
+  <div class="two-column">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Trabajador</th><th>Nivel</th><th>Velocidad</th><th>Coste/h</th><th>Estación</th></tr></thead>
+        <tbody>
+          {% for worker in config.workers %}
+            <tr><td>{{ worker.name }}</td><td>{{ worker.skill_level }}</td><td>{{ worker.speed_factor }}</td><td>{{ worker.cost_per_hour }}</td><td>{{ worker.station_name|default:"Sin asignar" }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>ID</th><th>Estación</th><th>Tiempo base</th><th>Capacidad</th></tr></thead>
+        <tbody>
+          {% for station in config.stations %}
+            <tr><td>{{ station.id }}</td><td>{{ station.name }}</td><td>{{ station.process_time_minutes }} min</td><td>{{ station.capacity }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

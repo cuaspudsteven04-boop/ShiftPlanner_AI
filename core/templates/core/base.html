@@ -1,0 +1,74 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block page_title %}ShiftPlanner AI{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'core/style.css' %}">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">SP</div>
+        <div>
+          <div class="brand-name">ShiftPlanner <span>AI</span></div>
+          <div class="brand-sub">Simulador de personal</div>
+        </div>
+      </div>
+      <nav class="side-nav" aria-label="Navegación principal">
+        <a href="{% url 'dashboard' %}" class="nav-item {% if section == 'dashboard' %}active{% endif %}">
+          <span class="nav-icon">▦</span><span>Panel principal</span>
+        </a>
+        <a href="{% url 'builder' %}" class="nav-item {% if section == 'builder' %}active{% endif %}">
+          <span class="nav-icon">⌗</span><span>Constructor visual</span>
+        </a>
+        <a href="{% url 'simulation' %}" class="nav-item {% if section == 'simulation' %}active{% endif %}">
+          <span class="nav-icon">▶</span><span>Simulación</span>
+        </a>
+        <a href="{% url 'scenarios' %}" class="nav-item {% if section == 'scenarios' %}active{% endif %}">
+          <span class="nav-icon">⇄</span><span>Escenarios</span>
+        </a>
+        <a href="{% url 'assistant' %}" class="nav-item {% if section == 'assistant' %}active{% endif %}">
+          <span class="nav-icon">✦</span><span>Asistente IA</span>
+        </a>
+        <a href="{% url 'validation' %}" class="nav-item {% if section == 'validation' %}active{% endif %}">
+          <span class="nav-icon">✓</span><span>Validación</span>
+        </a>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="foot-label">Stack verificado</div>
+        <div class="foot-tags">
+          <span>Django 5.2</span><span>SimPy</span><span>MCP</span><span>SQLite</span>
+        </div>
+        <div class="foot-note">Modelo: 3–6 estaciones y 3–6 trabajadores.</div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div>
+          <div class="eyebrow">SISTEMA DE PLANIFICACIÓN</div>
+          <h1>{% block heading %}ShiftPlanner AI{% endblock %}</h1>
+        </div>
+        <div class="topbar-status">
+          <span class="status-dot"></span> Motor listo
+        </div>
+      </header>
+      <div class="content-area">
+        {% if messages %}
+          <div class="messages">
+            {% for message in messages %}
+              <div class="alert {{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+      </div>
+    </main>
+  </div>
+  <script src="{% static 'core/app.js' %}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
